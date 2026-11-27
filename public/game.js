@@ -1,0 +1,25 @@
+const canvas=document.getElementById("game"),ctx=canvas.getContext("2d");
+const $=id=>document.getElementById(id);let ws,joined=false,me={id:null,x:180,y:180,name:"Petualang",level:1,xp:0,hp:100},players={},monsters=[],keys={},lastMove=0;
+const colors=["#e8bd75","#9ac7e8","#d99ce8","#e69b8d"];
+function connect(){const proto=location.protocol==="https:"?"wss":"ws";ws=new WebSocket(`${proto}://${location.host}/world`);
+ws.onopen=()=>{$("connection").textContent="● Terhubung";$("connection").style.color="#a9d987";if(joined)sendJoin()};
+ws.onclose=()=>{$("connection").textContent="● Terputus — menyambungkan ulang";$("connection").style.color="#ed987e";setTimeout(connect,1800)};
+ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.type==="welcome"){monsters=d.monsters||[];draw()}if(d.type==="state"){players={};(d.players||[]).forEach(p=>players[p.id]=p);monsters=d.monsters||monsters;draw()}if(d.type==="player_move"){players[d.player.id]=d.player;if(d.player.id===me.id)Object.assign(me,d.player);draw()}if(d.type==="combat"){monsters=d.monsters||monsters;if(d.player){players[d.player.id]=d.player;if(d.player.id===me.id)Object.assign(me,d.player)}updateStats();draw()}if(d.type==="chat")addChat(d.name,d.message)}}
+function send(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))}
+function sendJoin(){send({type:"join",name:$("name").value.trim()||"Petualang"})}
+$("join").onclick=()=>{joined=true;me.name=$("name").value.trim()||"Petualang";sendJoin()};
+function addChat(n,m){const p=document.createElement("p"),b=document.createElement("b");b.textContent=n+": ";p.append(b,document.createTextNode(m));$("chatlog").append(p);$("chatlog").scrollTop=$("chatlog").scrollHeight}
+$("send").onclick=()=>{send({type:"chat",message:$("chat").value});$("chat").value=""};$("chat").addEventListener("keydown",e=>{if(e.key==="Enter")$("send").click()});
+window.addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;if(e.code==="Space"){e.preventDefault();attack()}});window.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+function attack(){let target=monsters.filter(m=>m.hp>0).sort((a,b)=>Math.hypot(me.x-a.x,me.y-a.y)-Math.hypot(me.x-b.x,me.y-b.y))[0];if(target)send({type:"attack",monsterId:target.id})}
+function updateStats(){$("level").textContent=me.level||1;$("hp").textContent=(me.hp||100)+" / 100";$("xp").textContent=(me.xp||0)+" / 50";$("xpbar").style.width=((me.xp||0)/50*100)+"%"}
+function tile(x,y){ctx.fillStyle=((x+y)%2)?"#83b568":"#7eae64";ctx.fillRect(x*48,y*48,48,48);if((x*7+y*13)%9===0){ctx.fillStyle="#527d49";ctx.fillRect(x*48+12,y*48+18,3,3);ctx.fillRect(x*48+27,y*48+30,2,2)}}
+function draw(){ctx.clearRect(0,0,960,600);for(let y=0;y<13;y++)for(let x=0;x<20;x++)tile(x,y);
+ctx.fillStyle="#d6c18a";ctx.fillRect(0,80,960,15);ctx.fillRect(0,470,960,15);ctx.fillStyle="#b99c6b";ctx.fillRect(0,86,960,3);ctx.fillRect(0,476,960,3);
+ctx.fillStyle="#496e43";ctx.font="bold 16px system-ui";ctx.fillText("PADANG RUMPUT ARUNIKA",22,32);
+for(let i=0;i<7;i++){let x=90+i*125,y=100+(i%3)*22;ctx.fillStyle="#315c37";ctx.beginPath();ctx.arc(x,y,22,0,Math.PI*2);ctx.fill();ctx.fillStyle="#54894a";ctx.beginPath();ctx.arc(x-5,y-7,17,0,Math.PI*2);ctx.fill();ctx.fillStyle="#76573c";ctx.fillRect(x-4,y+15,8,18)}
+monsters.forEach(m=>{if(m.hp<=0)return;ctx.fillStyle="#315f43";ctx.beginPath();ctx.ellipse(m.x,m.y+12,19,8,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#77d7a0";ctx.beginPath();ctx.arc(m.x,m.y,17,0,Math.PI*2);ctx.fill();ctx.fillStyle="#173b32";ctx.fillRect(m.x-8,m.y-4,4,5);ctx.fillRect(m.x+5,m.y-4,4,5);ctx.fillStyle="#25332a";ctx.fillRect(m.x-17,m.y-27,34,5);ctx.fillStyle="#e66b61";ctx.fillRect(m.x-17,m.y-27,34*m.hp/m.maxHp,5);ctx.fillStyle="#fff";ctx.font="11px system-ui";ctx.textAlign="center";ctx.fillText("Slime",m.x,m.y-34)});
+Object.values(players).forEach((p,i)=>drawPlayer(p,p.id===me.id? "#f4d078":colors[i%4]));if(joined&&!players[me.id])drawPlayer(me,"#f4d078");ctx.textAlign="left"}
+function drawPlayer(p,color){ctx.fillStyle="#345";ctx.beginPath();ctx.ellipse(p.x,p.y+15,14,6,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=color;ctx.fillRect(p.x-9,p.y-8,18,24);ctx.fillStyle="#f1c69a";ctx.beginPath();ctx.arc(p.x,p.y-14,10,0,Math.PI*2);ctx.fill();ctx.fillStyle="#473b35";ctx.fillRect(p.x-10,p.y-22,20,7);ctx.fillStyle="#fff";ctx.font="12px system-ui";ctx.textAlign="center";ctx.fillText(p.name||"Petualang",p.x,p.y-32)}
+function loop(){if(joined){let dx=0,dy=0;if(keys.w||keys.arrowup)dy-=1;if(keys.s||keys.arrowdown)dy+=1;if(keys.a||keys.arrowleft)dx-=1;if(keys.d||keys.arrowright)dx+=1;if(dx||dy){const l=Math.hypot(dx,dy);me.x=Math.max(35,Math.min(925,me.x+dx/l*3));me.y=Math.max(35,Math.min(565,me.y+dy/l*3));const now=Date.now();if(now-lastMove>65){send({type:"move",x:me.x,y:me.y});lastMove=now}draw()}}requestAnimationFrame(loop)}
+updateStats();draw();connect();loop();

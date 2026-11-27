@@ -1,0 +1,21 @@
+name = "arunika-online-rpg"
+main = "src/worker.js"
+compatibility_date = "2026-11-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/world"]
+
+[[durable_objects.bindings]]
+name = "WORLD"
+class_name = "World"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["World"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "arunika-rpg-db"
+database_id = "PASTE_YOUR_D1_DATABASE_ID_HERE"

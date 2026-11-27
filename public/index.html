@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Arunika — Online RPG</title><link rel="stylesheet" href="/style.css"></head>
+<body><main class="shell"><header><div><div class="eyebrow">REALM OF THE FIRST LIGHT</div><h1>ARUNIKA <span>ONLINE</span></h1></div><div id="connection" class="status">● Menghubungkan...</div></header>
+<section class="layout"><div class="game-panel"><canvas id="game" width="960" height="600"></canvas><div class="controls">WASD / tombol panah untuk bergerak · Dekati Slime lalu tekan <b>SPASI</b> untuk menyerang</div></div>
+<aside><section class="card"><h2>Petualang</h2><label>Nama karakter</label><div class="name-row"><input id="name" maxlength="16" value="Petualang"><button id="join">Masuk</button></div><div class="stats"><div><small>LEVEL</small><strong id="level">1</strong></div><div><small>HP</small><strong id="hp">100 / 100</strong></div><div><small>EXP</small><strong id="xp">0 / 50</strong></div></div><div class="bar"><i id="xpbar"></i></div></section>
+<section class="card"><h2>Misi Pemula</h2><p>Kalahkan slime yang berkeliaran di padang rumput.</p><p class="muted">Hadiah: 10 EXP setiap slime.</p></section>
+<section class="card chat-card"><h2>Obrolan Dunia</h2><div id="chatlog" aria-live="polite"></div><div class="chat-row"><input id="chat" maxlength="120" placeholder="Ketik pesan..."><button id="send">Kirim</button></div></section></aside></section>
+<footer>ARUNIKA ONLINE · Demo multiplayer — progres karakter sementara selama sesi.</footer></main><script src="/game.js"></script></body></html>
